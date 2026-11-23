@@ -60,6 +60,21 @@ export const sheets: readonly Sheet[] = [
       { id: '4.4', tab: '4.4', title: 'Differenzierbar oder nicht?', applet: 'blatt4-differenzierbar' },
     ],
   },
+  {
+    id: '5',
+    title: 'Übungsblatt 5',
+    parts: [
+      { id: '5.1a', tab: '5.1 a', title: 'Stabilität im logistischen Modell', applet: 'blatt5-logistisch' },
+      { id: '5.1b', tab: '5.1 b', title: 'Stabilität im Ricker-Modell', applet: 'blatt5-ricker' },
+      { id: '5.1cd', tab: '5.1 c–d', title: 'Welche Wachstumsraten sind stabil?', applet: 'blatt5-rate' },
+      { id: '5.2', tab: '5.2', title: 'Stabilität bei Beverton und Holt', applet: 'blatt5-bh' },
+      { id: '5.3a', tab: '5.3 a', title: 'Allee-Effekt: Spinnwebdiagramme', applet: 'blatt5-allee' },
+      { id: '5.3bc', tab: '5.3 b–c', title: 'Allee-Effekt: stationäre Zustände', applet: 'blatt5-allee-zustaende' },
+      { id: '5.3de', tab: '5.3 d–e', title: 'Allee-Effekt: Stabilität', applet: 'blatt5-allee-stabilitaet' },
+      { id: '5.4a', tab: '5.4 a', title: 'Logistisch mit a = 2.9', applet: 'blatt5-logistisch-a' },
+      { id: '5.4bc', tab: '5.4 b–c', title: 'Stabilität mit dem Differenzenquotienten', applet: 'blatt5-quotient' },
+    ],
+  },
 ]
 
 /**

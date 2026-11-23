@@ -9,8 +9,8 @@ import { defineApplet, type AppletModule, type Guide } from '@abacus/applet-ui/d
 
 type Scenarios = { label: string; text?: string; params: Record<string, unknown> }[]
 
-const num = (v: number, d = 4) => String(+v.toFixed(d))
-const segment = (id: string, label: string, [x0, y0]: readonly [number, number], [x1, y1]: readonly [number, number], role: Series['role'], extra: Partial<Series> = {}): Series => ({
+export const num = (v: number, d = 4) => String(+v.toFixed(d))
+export const segment = (id: string, label: string, [x0, y0]: readonly [number, number], [x1, y1]: readonly [number, number], role: Series['role'], extra: Partial<Series> = {}): Series => ({
   id,
   label,
   kind: 'continuous',
@@ -19,7 +19,7 @@ const segment = (id: string, label: string, [x0, y0]: readonly [number, number],
   role,
   ...extra,
 })
-const points = (id: string, label: string, pts: readonly (readonly [number, number])[], role: Series['role'], extra: Partial<Series> = {}): Series => ({
+export const points = (id: string, label: string, pts: readonly (readonly [number, number])[], role: Series['role'], extra: Partial<Series> = {}): Series => ({
   id,
   label,
   kind: 'discrete',
@@ -29,7 +29,7 @@ const points = (id: string, label: string, pts: readonly (readonly [number, numb
   connect: false,
   ...extra,
 })
-const seq = (id: string, label: string, y: Float64Array, role: Series['role'], extra: Partial<Series> = {}): Series => ({
+export const seq = (id: string, label: string, y: Float64Array, role: Series['role'], extra: Partial<Series> = {}): Series => ({
   id,
   label,
   kind: 'discrete',
@@ -39,7 +39,7 @@ const seq = (id: string, label: string, y: Float64Array, role: Series['role'], e
   ...extra,
 })
 /** Only these parameters are offered; the others keep the scenario's values. */
-const only = (shown: readonly string[], all: readonly string[], visible: Record<string, (p: any) => boolean> = {}) => ({
+export const only = (shown: readonly string[], all: readonly string[], visible: Record<string, (p: any) => boolean> = {}) => ({
   main: shown,
   visible: { ...Object.fromEntries(all.filter((id) => !shown.includes(id)).map((id) => [id, () => false])), ...visible },
 })

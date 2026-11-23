@@ -86,3 +86,41 @@ describe('Übungsblatt 4', () => {
     expect(obs('blatt4-differenzierbar', 'b) a = 1', 'ergebnis')).toBe("ja, f'(a) = 1")
   })
 })
+
+describe('Übungsblatt 5', () => {
+  const obs = (id: string, scenario: string, key: string) => {
+    const def = exerciseApplets[id]
+    const s = def.scenarios!.find((x) => x.label === scenario)!
+    const p = { ...defaultParams(def.model), ...s.params } as never
+    return def.model.run(p).observables![key].value
+  }
+  const round = (v: unknown) => (v as number[]).map((x) => +x.toFixed(4))
+
+  it("5.1: f'(0) = 2.2 and e^1.2, f'(K) = −0.2 in both models; r decides", () => {
+    expect(round(obs('blatt5-logistisch', 'nahe K', 'steigung'))).toEqual([2.2, -0.2])
+    expect(round(obs('blatt5-ricker', 'nahe K', 'steigung'))).toEqual([+Math.exp(1.2).toFixed(4), -0.2])
+    expect(obs('blatt5-ricker', 'nahe K', 'kriterium')).toEqual(['instabil', 'stabil, pendelnd'])
+    expect(obs('blatt5-rate', 'r = 0.5', 'verhalten')).toBe('stabil, monoton')
+    expect(obs('blatt5-rate', 'r = 1.2', 'verhalten')).toBe('stabil, pendelnd')
+    expect(obs('blatt5-rate', 'd) r = 2.5', 'verhalten')).toBe('instabil')
+  })
+
+  it("5.2: f'(0) = 2, f'(1) = 1/2", () => {
+    expect(round(obs('blatt5-bh', 'x₀ = 1/2', 'steigung'))).toEqual([2, 0.5])
+  })
+
+  it('5.3: from 20 to 0, from 40 to 100; x* = 0, 30, 100 with slopes 0.4, 1.42, −0.4', () => {
+    expect(values('blatt5-allee', 'weiter').at(-1)).toBeCloseTo(0, 3)
+    expect(run('blatt5-allee', 'weiter').series.find((s) => s.id === 'x2')!.y.at(-1)).toBeCloseTo(100, 3)
+    expect(obs('blatt5-allee-stabilitaet', 'Kriterium', 'fix')).toEqual([0, 30, 100])
+    expect(round(obs('blatt5-allee-stabilitaet', 'Kriterium', 'steigung'))).toEqual([0.4, 1.42, -0.4])
+    expect(obs('blatt5-allee-stabilitaet', 'Kriterium', 'kriterium')).toEqual(['stabil, monoton', 'instabil', 'stabil, pendelnd'])
+  })
+
+  it('5.4: the quotient is f′(y*) − a h; h = 0.1 misleads, h < 0.0345 does not', () => {
+    expect(round(obs('blatt5-quotient', 'h = 0.1', 'liste'))).toEqual([-1.19, -0.929, -0.9029])
+    expect(obs('blatt5-quotient', 'h = 0.1', 'richtig')).toBe('nein')
+    expect(obs('blatt5-quotient', 'h = 0.01', 'richtig')).toBe('ja')
+    expect(obs('blatt5-quotient', 'h = 0.1', 'schwelle')).toBeCloseTo(0.1 / 2.9, 9)
+  })
+})
