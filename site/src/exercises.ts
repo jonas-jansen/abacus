@@ -75,6 +75,22 @@ export const sheets: readonly Sheet[] = [
       { id: '5.4bc', tab: '5.4 b–c', title: 'Stabilität mit dem Differenzenquotienten', applet: 'blatt5-quotient' },
     ],
   },
+  {
+    id: '6',
+    title: 'Übungsblatt 6',
+    parts: [
+      { id: '6.1a', tab: '6.1 a', title: 'Newton-Verfahren: drei Schritte', applet: 'blatt6-newton-ln' },
+      { id: '6.1b', tab: '6.1 b', title: 'Newton-Verfahren für 1/x − 2', applet: 'blatt6-newton-bruch' },
+      { id: '6.1cd', tab: '6.1 c–d', title: 'Das Newton-Verfahren als Differenzengleichung', applet: 'blatt6-newton-iteration' },
+      { id: '6.2', tab: '6.2', title: 'Wie viele werden infiziert?', applet: 'blatt6-epidemie' },
+      { id: '6.3', tab: '6.3', title: 'Das Heron-Verfahren als Newton-Verfahren', applet: 'blatt6-heron' },
+      { id: '6.4a', tab: '6.4 a', title: 'Fixpunktiteration für x = e⁻ˣ', applet: 'blatt6-fixpunkt' },
+      { id: '6.4b', tab: '6.4 b', title: 'Newton-Verfahren für e⁻ˣ − x', applet: 'blatt6-newton-exp' },
+      { id: '6.4c', tab: '6.4 c', title: 'Beide Verfahren im Vergleich', applet: 'blatt6-vergleich' },
+      { id: '6.5a', tab: '6.5 a', title: 'Eine lineare Gleichung 2. Ordnung', applet: 'blatt6-system-linear' },
+      { id: '6.5bc', tab: '6.5 b–c', title: 'Die verzögerte logistische Gleichung', applet: 'blatt6-system-verzoegert' },
+    ],
+  },
 ]
 
 /**

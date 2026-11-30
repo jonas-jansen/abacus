@@ -117,10 +117,53 @@ describe('Übungsblatt 5', () => {
     expect(obs('blatt5-allee-stabilitaet', 'Kriterium', 'kriterium')).toEqual(['stabil, monoton', 'instabil', 'stabil, pendelnd'])
   })
 
-  it('5.4: the quotient is f′(y*) − a h; h = 0.1 misleads, h < 0.0345 does not', () => {
+  it('5.4: the quotient is f′(y*) − a h; h = 0.1 misleads, h = 0.034 does not', () => {
     expect(round(obs('blatt5-quotient', 'h = 0.1', 'liste'))).toEqual([-1.19, -0.929, -0.9029])
     expect(obs('blatt5-quotient', 'h = 0.1', 'richtig')).toBe('nein')
     expect(obs('blatt5-quotient', 'h = 0.01', 'richtig')).toBe('ja')
+    expect(obs('blatt5-quotient', 'c) Grenze', 'richtig')).toBe('ja')
     expect(obs('blatt5-quotient', 'h = 0.1', 'schwelle')).toBeCloseTo(0.1 / 2.9, 9)
+  })
+})
+
+describe('Übungsblatt 6', () => {
+  const obs = (id: string, scenario: string, key: string) => {
+    const def = exerciseApplets[id]
+    const s = def.scenarios!.find((x) => x.label === scenario)!
+    const p = { ...defaultParams(def.model), ...s.params } as never
+    return def.model.run(p).observables![key].value
+  }
+
+  it('6.1: Newton for ln(1 + e^{−x/2}) − 1 and 1/x − 2; the iteration 2x − 2x²', () => {
+    expect(obs('blatt6-newton-ln', 'x₀ = 0', 'werte')).toEqual(['−1.2274', '−1.0845', '−1.0827'])
+    expect(obs('blatt6-newton-bruch', 'x₀ = 1.21', 'werte')).toEqual(['−0.5082', '−1.5329', '−7.7656'])
+    expect(obs('blatt6-newton-bruch', 'x₀ = 1.21', 'verhalten')).toBe('läuft davon')
+    expect(obs('blatt6-newton-iteration', 'c) x₀ = 0.3', 'werte')).toEqual(['0.4200', '0.4872', '0.4997'])
+    expect(obs('blatt6-newton-iteration', 'mit x₀ = 1.21', 'zwerte')).toEqual(['−0.5082', '−1.5329', '−7.7656'])
+    expect(obs('blatt6-newton-iteration', 'd) Stabilität', 'kriterium')).toEqual(['instabil', 'stabil'])
+  })
+
+  it('6.2: A ≈ 0.8002 from A₀ = 1; a flat tangent at ½ ln 1.98', () => {
+    expect(obs('blatt6-epidemie', 'a) A₀ = 1', 'werte')).toEqual(['0.8170', '0.8004', '0.8002'])
+    expect(Math.abs(obs('blatt6-epidemie', 'b) A₀ = 0.3415', 'g0') as number)).toBeLessThan(1e-3)
+  })
+
+  it('6.3: Heron for √5 from 2, the error roughly squares', () => {
+    expect(obs('blatt6-heron', 'b) √5', 'werte')).toEqual(['2.25000000', '2.23611111', '2.23606798'])
+    expect(obs('blatt6-heron', 'c) Fehler', 'stellen')).toEqual([0, 1, 4, 9, 15])
+  })
+
+  it('6.4: fixed point and Newton for x = e^{−x}', () => {
+    expect(obs('blatt6-fixpunkt', 'a) x₀ = 0.5', 'werte')).toEqual(['0.606531', '0.545239', '0.579703', '0.560065', '0.571172', '0.564863'])
+    expect(obs('blatt6-newton-exp', 'b) x₀ = 0.5', 'werte')).toEqual(['0.56631100', '0.56714317', '0.56714329'])
+    expect(obs('blatt6-vergleich', 'c) Fehler', 'kriterium')).toBe('stabil, pendelnd')
+    expect(obs('blatt6-vergleich', 'langsam', 'quote')).toBeCloseTo(-1 * -0.5671, 2)
+  })
+
+  it('6.5: x₃ = −0.13 and 0.576; linear and nonlinear', () => {
+    expect(obs('blatt6-system-linear', 'a) x₃', 'werte')).toEqual(['0.1000', '0.2000', '0.0900', '−0.1300'])
+    expect(obs('blatt6-system-verzoegert', 'b) x₃', 'werte')).toEqual(['0.1000', '0.2000', '0.3600', '0.5760'])
+    expect(obs('blatt6-system-linear', 'a) x₃', 'art')).toBe('linear')
+    expect(obs('blatt6-system-verzoegert', 'c) linear?', 'art')).toBe('nichtlinear')
   })
 })

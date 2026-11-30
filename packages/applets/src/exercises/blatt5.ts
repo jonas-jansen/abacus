@@ -601,7 +601,7 @@ const quotient54 = defineApplet({
     { label: 'h = 0.1', text: 'Der Quotient −1.19 liegt außerhalb des Bandes: das Programm meldet „instabil“, und das ist falsch. h kann man in beiden Bildern ziehen.', params: { a: 2.9, h: 0.1 } },
     { label: 'h = 0.01', text: '−0.929: jetzt stimmt das Ergebnis.', params: { a: 2.9, h: 0.01 } },
     { label: 'h = 0.001', text: '−0.9029, fast der exakte Wert −0.9.', params: { a: 2.9, h: 0.001 } },
-    { label: 'c) Grenze', text: 'Richtig, solange 2.9 h < 0.1 ist, also h < 0.1/2.9 ≈ 0.0345.', params: { a: 2.9, h: 0.0345 } },
+    { label: 'c) Grenze', text: 'Richtig, solange 2.9 h < 0.1 ist, also h < 0.1/2.9 ≈ 0.0345.', params: { a: 2.9, h: 0.034 } },
   ],
 })
 

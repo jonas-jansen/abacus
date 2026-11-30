@@ -44,9 +44,61 @@ const WURZELN = Object.fromEntries(
 const nearestRoot = (id: GId, x: number) => WURZELN[id].reduce((best, r) => (Math.abs(r - x) < Math.abs(best - x) ? r : best), WURZELN[id][0])
 
 /** Correct decimal digits of x as an approximation of r, capped at double precision. */
-const digits = (x: number, r: number) => {
+export const digits = (x: number, r: number) => {
   const e = Math.abs(x - r)
   return !Number.isFinite(e) ? 0 : e <= Number.EPSILON * Math.max(1, Math.abs(r)) ? 16 : Math.max(0, Math.min(16, Math.floor(-Math.log10(e / Math.max(1, Math.abs(r))))))
+}
+
+/**
+ * The construction, step by step (the timeline shows one at a time): step k starts at x_{k−1}
+ * on the axis, goes up to the graph, follows the tangent there down to its zero x_k. Earlier
+ * steps stay as a faint trail; the tangent itself is drawn for the current step only, across
+ * [lo, hi]. A horizontal tangent (g′ = 0) is still drawn; it has no zero, so the run ends there.
+ * Series: lot, spur, tangente, beruehr, punkte.
+ */
+export function newtonConstruction(g: (x: number) => number, dg: (x: number) => number, x: Float64Array, lo: number, hi: number, v = 'x'): Series[] {
+  const lot = { x: [] as number[], y: [] as number[], k: [] as number[], l: [] as (string | undefined)[] }
+  const spur = { x: [] as number[], y: [] as number[], k: [] as number[] }
+  const tangente = { x: [] as number[], y: [] as number[], k: [] as number[] }
+  const beruehr = { x: [] as number[], y: [] as number[], k: [] as number[] }
+  for (let k = 1; k < x.length; k++) {
+    const [a, b] = [x[k - 1], x[k]]
+    if (!Number.isFinite(a)) break
+    const [ga, dga] = [g(a), dg(a)]
+    lot.x.push(a, a), lot.y.push(0, ga), lot.k.push(k, k), lot.l.push(`${v}_{${k - 1}}`, undefined)
+    tangente.x.push(lo, hi), tangente.y.push(ga + dga * (lo - a), ga + dga * (hi - a)), tangente.k.push(k, k)
+    beruehr.x.push(a), beruehr.y.push(ga), beruehr.k.push(k)
+    if (!Number.isFinite(b)) break
+    spur.x.push(a, b), spur.y.push(ga, 0), spur.k.push(k, k)
+  }
+  const stepped = (id: string, label: string, q: { x: number[]; y: number[]; k: number[] }, role: 'primary' | 'secondary' | 'reference', extra: Partial<Series> = {}): Series => ({
+    id,
+    label,
+    kind: 'continuous',
+    x: Float64Array.from(q.x.length ? q.x : [NaN]),
+    y: Float64Array.from(q.y.length ? q.y : [NaN]),
+    stepOf: Float64Array.from(q.k.length ? q.k : [0]),
+    role,
+    legend: false,
+    ...extra,
+  })
+  return [
+    stepped('lot', `g(${v}_n)`, lot, 'reference', { labels: lot.l }),
+    stepped('spur', `${v}_n`, spur, 'secondary'),
+    stepped('tangente', `t(${v})`, tangente, 'secondary', { name: 'Tangente', legend: true, stepMode: 'current', dash: [] }),
+    stepped('beruehr', `g(${v}_n)`, beruehr, 'primary', { kind: 'discrete', stepMode: 'current' }),
+    {
+      id: 'punkte',
+      label: `${v}_n`,
+      kind: 'discrete',
+      x: Float64Array.from(x),
+      y: x.map(() => 0),
+      stepOf: Float64Array.from(x, (_, k) => k),
+      labels: [...x].map((_, k) => (k === 0 ? undefined : `${v}_{${k}}`)),
+      role: 'secondary',
+      legend: false,
+    },
+  ]
 }
 
 const model = iteration({
@@ -70,52 +122,10 @@ const model = iteration({
     const f = G_FUNKTIONEN[p.g]
     const [lo, hi] = detail?.x ?? [f.x[0] - (f.x[1] - f.x[0]) * 0.5, f.x[1] + (f.x[1] - f.x[0]) * 0.5]
     const graph = sample(f.g, lo, hi, 801)
-    // The construction, step by step (the timeline shows one at a time): step k starts at
-    // x_{k−1} on the axis, goes up to the graph, follows the tangent there down to its zero
-    // x_k. Earlier steps stay as a faint trail; the tangent itself is drawn for the current
-    // step only, across the whole window.
-    const lot = { x: [] as number[], y: [] as number[], k: [] as number[], l: [] as (string | undefined)[] }
-    const spur = { x: [] as number[], y: [] as number[], k: [] as number[] }
-    const tangente = { x: [] as number[], y: [] as number[], k: [] as number[] }
-    const beruehr = { x: [] as number[], y: [] as number[], k: [] as number[] }
-    for (let k = 1; k < x.length; k++) {
-      const [a, b] = [x[k - 1], x[k]]
-      if (!Number.isFinite(a) || !Number.isFinite(b)) break
-      const [ga, dga] = [f.g(a), f.dg(a)]
-      lot.x.push(a, a), lot.y.push(0, ga), lot.k.push(k, k), lot.l.push(`x_{${k - 1}}`, undefined)
-      spur.x.push(a, b), spur.y.push(ga, 0), spur.k.push(k, k)
-      tangente.x.push(lo, hi), tangente.y.push(ga + dga * (lo - a), ga + dga * (hi - a)), tangente.k.push(k, k)
-      beruehr.x.push(a), beruehr.y.push(ga), beruehr.k.push(k)
-    }
-    const stepped = (id: string, label: string, q: { x: number[]; y: number[]; k: number[] }, role: 'primary' | 'secondary' | 'reference', extra: Partial<Series> = {}): Series => ({
-      id,
-      label,
-      kind: 'continuous',
-      x: Float64Array.from(q.x.length ? q.x : [NaN]),
-      y: Float64Array.from(q.y.length ? q.y : [NaN]),
-      stepOf: Float64Array.from(q.k.length ? q.k : [0]),
-      role,
-      legend: false,
-      ...extra,
-    })
     const r = nearestRoot(p.g, x[x.length - 1])
     return [
       { id: 'graph', label: 'g(x)', kind: 'continuous', x: graph.x, y: graph.y, role: 'primary' },
-      stepped('lot', 'g(x_n)', lot, 'reference', { labels: lot.l }),
-      stepped('spur', 'x_n', spur, 'secondary'),
-      stepped('tangente', 't(x)', tangente, 'secondary', { name: 'Tangente', legend: true, stepMode: 'current', dash: [] }),
-      stepped('beruehr', 'g(x_n)', beruehr, 'primary', { kind: 'discrete', stepMode: 'current' }),
-      {
-        id: 'punkte',
-        label: 'x_n',
-        kind: 'discrete',
-        x: x.map((v) => v),
-        y: x.map(() => 0),
-        stepOf: Float64Array.from(x, (_, k) => k),
-        labels: [...x].map((_, k) => (k === 0 ? undefined : `x_{${k}}`)),
-        role: 'secondary',
-        legend: false,
-      },
+      ...newtonConstruction(f.g, f.dg, x, lo, hi),
       // the error on a log axis; exactly 0 would have no place there
       { id: 'fehler', label: '|x_n - x^*|', kind: 'discrete', x: n, y: x.map((v) => Math.max(Math.abs(v - r), Number.EPSILON * Math.max(1, Math.abs(r)))), role: 'tertiary' },
     ]
