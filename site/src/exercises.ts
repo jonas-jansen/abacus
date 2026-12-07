@@ -91,6 +91,15 @@ export const sheets: readonly Sheet[] = [
       { id: '6.5bc', tab: '6.5 b–c', title: 'Die verzögerte logistische Gleichung', applet: 'blatt6-system-verzoegert' },
     ],
   },
+  {
+    id: '7',
+    title: 'Übungsblatt 7',
+    parts: [
+      { id: '7.1', tab: '7.1', title: 'Wirt und Parasitoid', applet: 'blatt7-parasitoid' },
+      { id: '7.2', tab: '7.2', title: 'Räuber und Beute', applet: 'blatt7-raeuber-beute' },
+      { id: '7.4', tab: '7.4', title: 'Feuchtgebiet', applet: 'blatt7-feuchtgebiet' },
+    ],
+  },
 ]
 
 /**

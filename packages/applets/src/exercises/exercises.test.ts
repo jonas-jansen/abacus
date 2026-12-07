@@ -167,3 +167,29 @@ describe('Übungsblatt 6', () => {
     expect(obs('blatt6-system-verzoegert', 'c) linear?', 'art')).toBe('nichtlinear')
   })
 })
+
+describe('Übungsblatt 7', () => {
+  const obs = (id: string, scenario: string, key: string) => {
+    const def = exerciseApplets[id]
+    const s = def.scenarios!.find((x) => x.label === scenario)!
+    const p = { ...defaultParams(def.model), ...s.params } as never
+    return def.model.run(p).observables![key].value
+  }
+
+  it('7.1: Nicholson–Bailey from (40, 10)', () => {
+    expect(obs('blatt7-parasitoid', 'b) drei Jahre', 'w')).toEqual(['40.5294', '21.1824', '5.5319'])
+    expect(obs('blatt7-parasitoid', 'b) drei Jahre', 'p')).toEqual(['19.7353', '29.9381', '18.4165'])
+  })
+
+  it('7.2: predator and prey from (0.5, 0.2); without one of them', () => {
+    expect(obs('blatt7-raeuber-beute', 'a) drei Schritte', 'u')).toEqual(['0.6000', '0.7050', '0.7702'])
+    expect(obs('blatt7-raeuber-beute', 'a) drei Schritte', 'v')).toEqual(['0.1500', '0.1350', '0.1428'])
+    expect(obs('blatt7-raeuber-beute', 'b) ohne Beute', 'raeuber')).toBe('ausgestorben')
+  })
+
+  it('7.4: the wetland after 30 years; columns sum to 1, the area stays 100', () => {
+    expect(obs('blatt7-feuchtgebiet', 'c) 30 Jahre', 'zustand')).toEqual(['83.3677', '12.3633', '4.2690'])
+    expect((obs('blatt7-feuchtgebiet', 'b) Gesamtfläche', 'spalten') as number[]).map((v) => +v.toFixed(12))).toEqual([1, 1, 1])
+    expect(obs('blatt7-feuchtgebiet', 'b) Gesamtfläche', 'gesamt')).toBeCloseTo(100, 9)
+  })
+})

@@ -15,7 +15,7 @@ import { urteil } from './blatt5'
 type Scenarios = { label: string; text?: string; params: Record<string, unknown> }[]
 
 /** A value with the sheet's decimals, as the students write it: 0.4200, −1.5329. */
-const dez = (v: number, d: number) => {
+export const dez = (v: number, d: number) => {
   if (!Number.isFinite(v)) return '–'
   // a sequence that runs off: 2.79·10⁹ instead of a long row of digits
   if (Math.abs(v) >= 1e5) {
